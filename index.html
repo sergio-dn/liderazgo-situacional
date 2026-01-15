@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo de Liderazgo Situacional - Hersey & Blanchard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Landing Page -->
+    <div class="landing-container" id="landingContainer">
+        <div class="landing-content">
+            <h1>Modelo de Liderazgo Situacional</h1>
+            <p class="subtitle">Herramienta Interactiva de Gestión de Equipos</p>
+
+            <div class="landing-features">
+                <div class="feature-card">
+                    <div class="icon">🎯</div>
+                    <h3>Define Tareas</h3>
+                    <p>Identifica las actividades clave de tu equipo.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">👥</div>
+                    <h3>Evalúa Colaboración</h3>
+                    <p>Mide la competencia y la motivación desde ambas perspectivas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Visualiza Estrategia</h3>
+                    <p>Obtén un mapa claro de tu estilo de liderazgo para cada situación.</p>
+                </div>
+            </div>
+
+            <button class="landing-btn" id="startAppBtn">Comenzar Evaluación</button>
+
+            <div class="landing-info-box">
+                <div class="info-card">
+                    <h4>Competencia</h4>
+                    <p>Conocimientos técnicos, experiencia y habilidades demostradas para la tarea.</p>
+                </div>
+                <div class="info-card">
+                    <h4>Motivación</h4>
+                    <p>Compromiso emocional, seguridad y disposición para asumir la responsabilidad.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wizard Container (Hidden Initially) -->
+    <div class="wizard-container hidden" id="wizardContainer">
+
+        <!-- Step 1: Definition -->
+        <div class="wizard-step active" id="step1">
+            <header>
+                <h1>Planificación Inicial</h1>
+                <p>Define las 3 tareas principales para evaluar.</p>
+            </header>
+
+            <div class="wizard-form">
+                <div class="form-group">
+                    <label>Tarea 1</label>
+                    <input type="text" class="wizard-input" id="wizTask1" placeholder="Ej: Reporte Trimestral">
+                </div>
+                <div class="form-group">
+                    <label>Tarea 2</label>
+                    <input type="text" class="wizard-input" id="wizTask2" placeholder="Ej: Onboarding Nuevos">
+                </div>
+                <div class="form-group">
+                    <label>Tarea 3</label>
+                    <input type="text" class="wizard-input" id="wizTask3" placeholder="Ej: Optimización SQL">
+                </div>
+            </div>
+
+            <button class="wizard-btn primary" id="btnToStep2">Siguiente: Evaluación Colaborador</button>
+        </div>
+
+        <!-- Step 2: Collab Assessment -->
+        <div class="wizard-step" id="step2">
+            <header>
+                <h1>Perspectiva del Colaborador</h1>
+                <p>¿Cómo se siente el equipo respecto a estas tareas?</p>
+            </header>
+
+            <div class="assessment-grid" id="collabAssessmentGrid">
+                <!-- Dynamically filled -->
+            </div>
+
+            <button class="wizard-btn primary" id="btnToStep3">Siguiente: Evaluación Líder</button>
+        </div>
+
+        <!-- Step 3: Leader Assessment -->
+        <div class="wizard-step" id="step3">
+            <header>
+                <h1>Perspectiva del Líder</h1>
+                <p>¿Cómo evalúas la competencia y motivación?</p>
+            </header>
+
+            <div class="assessment-grid" id="leaderAssessmentGrid">
+                <!-- Dynamically filled -->
+            </div>
+
+            <button class="wizard-btn success" id="btnFinishWizard">Finalizar y Ver Mapa</button>
+        </div>
+
+    </div>
+
+    <!-- Main App (Hidden Initially) -->
+    <div class="app-container hidden" id="mainApp">
+        <!-- Sidebar / Task Management Panel -->
+        <aside class="sidebar">
+            <header>
+                <h1>Liderazgo<br>Situacional</h1>
+                <p>Define el estilo para cada tarea</p>
+            </header>
+
+            <div class="task-creation">
+                <input type="text" id="taskInput" placeholder="Nueva tarea..." autocomplete="off">
+                <button id="addTaskBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="taskBank" class="task-list drop-zone" data-zone="bank">
+                <!-- Tareas se agregarán aquí dinámicamente -->
+                <div class="empty-state">Agrega tareas para comenzar</div>
+            </div>
+
+            <!-- Pin Legend -->
+            <div class="legend-box">
+                <div class="legend-title">Referencias Gráfico</div>
+                <div class="legend-item">
+                    <span class="dot leader-dot"></span>
+                    <span>Líder (Sólido)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="dot collab-dot"></span>
+                    <span>Colaborador (Borde)</span>
+                </div>
+            </div>
+
+            <!-- Premium Definitions Box -->
+            <div class="definitions-card">
+                <div class="def-header">Conceptos Clave</div>
+                <div class="def-item">
+                    <strong>Competencia:</strong> Capacidad técnica y experiencia.
+                </div>
+                <div class="def-item">
+                    <strong>Motivación:</strong> Disposición y seguridad emocional.
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="exportPdfBtn" class="btn-export">
+                    <!-- ... SVG omitted for brevity, use placeholder or existing ... -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Exportar Informe PDF
+                </button>
+                <button id="openModelInfoBtn" class="model-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    Guía del Modelo Situacional
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content / Matrix -->
+        <main class="main-content">
+            <div class="matrix-container">
+                <!-- Axis Scales Y -->
+                <div class="axis-scale y-scale">
+                    <span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+
+                <!-- Unified Matrix Board -->
+                <div class="matrix-board" id="matrixBoard">
+                    <!-- Connections Layer (SVG) -->
+                    <svg class="connections-layer" id="connectionsLayer"></svg>
+
+                    <!-- Background Quadrants (Visual Layer) -->
+                    <div class="bg-layer">
+                        <div class="bg-quadrant q3"></div> <!-- Top Left -->
+                        <div class="bg-quadrant q2"></div> <!-- Top Right -->
+                        <div class="bg-quadrant q4"></div> <!-- Bottom Left -->
+                        <div class="bg-quadrant q1"></div> <!-- Bottom Right -->
+                    </div>
+
+                    <!-- Grid Lines (Visual Layer) -->
+                    <div class="grid-lines">
+                        <!-- Vertical Lines -->
+                        <div class="line-v"></div>
+                        <div class="line-v"></div>
+                        <div class="line-v"></div>
+                        <div class="line-v"></div>
+                        <!-- Horizontal Lines -->
+                        <div class="line-h"></div>
+                        <div class="line-h"></div>
+                        <div class="line-h"></div>
+                        <div class="line-h"></div>
+                    </div>
+
+                    <!-- Quadrant Labels (Visual Overlay) -->
+                    <div class="labels-layer">
+                        <div class="label-q3">E3 <span>Participar</span></div>
+                        <div class="label-q2">E2 <span>Persuadir</span></div>
+                        <div class="label-q4">E4 <span>Delegar</span></div>
+                        <div class="label-q1">E1 <span>Dirigir</span></div>
+                    </div>
+                </div>
+
+                <!-- Axis Scales X -->
+                <div class="axis-scale x-scale">
+                    <span>1</span><span>2</span><span>3</span><span>4</span>
+                </div>
+
+                <!-- X-Axis Label -->
+                <div class="axis-label x-axis">
+                    <span>Comportamiento <strong class="highlight-directive">Directivo</strong> (Tarea)</span>
+                    <div class="arrow-right"></div>
+                </div>
+
+                <!-- Y-Axis Label -->
+                <div class="axis-label y-axis">
+                    <span>Comportamiento de <strong class="highlight-support">Apoyo</strong> (Relación)</span>
+                    <div class="arrow-up"></div>
+                </div>
+            </div>
+
+            <!-- Detail Panel Overlay -->
+            <div class="detail-overlay hidden" id="detailOverlay">
+                <div class="detail-panel">
+                    <header class="panel-header">
+                        <div class="header-top">
+                            <h2>Detalle Tarea</h2>
+                            <button class="close-panel-btn" id="closePanelBtn">&times;</button>
+                        </div>
+
+                        <!-- Context Toggle -->
+                        <div class="context-toggle">
+                            <button class="ctx-btn active" data-context="leader">Líder</button>
+                            <button class="ctx-btn" data-context="collab">Colaborador</button>
+                        </div>
+                    </header>
+
+                    <div class="panel-content">
+                        <!-- Title -->
+                        <div class="form-group">
+                            <label>Título</label>
+                            <input type="text" id="detailTitle" class="form-input">
+                        </div>
+
+                        <!-- Persona -->
+                        <div class="form-group">
+                            <label>Persona (Opcional)</label>
+                            <input type="text" id="detailPersona" class="form-input" placeholder="Ej: Camila">
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label>Descripción breve</label>
+                            <input type="text" id="detailDesc" class="form-input">
+                        </div>
+
+                        <!-- Sliders (Visual Demo) -->
+                        <div class="slider-row">
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label>Competencia</label>
+                                    <span class="badge-cms" id="valCompetence">2.5/4</span>
+                                </div>
+                                <input type="range" min="1" max="4" step="0.1" value="2.5" class="range-slider"
+                                    id="sliderCompetence">
+                                <div class="range-labels">
+                                    <span>No sabe</span>
+                                    <span>Experto</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="label-row">
+                                    <label>Motivación</label>
+                                    <span class="badge-cms" id="valCommitment">2.5/4</span>
+                                </div>
+                                <input type="range" min="1" max="4" step="0.1" value="2.5" class="range-slider"
+                                    id="sliderCommitment">
+                                <div class="range-labels">
+                                    <span>Inseguro</span>
+                                    <span>Motivado</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-group">
+                            <label>Notas</label>
+                            <textarea id="detailNotes" class="form-textarea" rows="3"></textarea>
+                        </div>
+
+                        <div class="panel-footer">
+                            <p class="hint">Doble click en el gráfico para abrir este menú.</p>
+                            <button class="btn-delete" id="deleteTaskPanelBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path
+                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                    </path>
+                                </svg>
+                                Borrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- Model Information Modal -->
+        <div class="model-modal-overlay hidden" id="modelModal">
+            <div class="model-modal">
+                <header class="modal-header">
+                    <h2>Modelo de Liderazgo Situacional (B&H)</h2>
+                    <button class="close-modal-btn" id="closeModelModal">&times;</button>
+                </header>
+                <div class="modal-body">
+                    <section class="modal-section">
+                        <h3>Niveles de Desarrollo (Colaborador)</h3>
+                        <div class="development-grid">
+                            <div class="dev-card d4">
+                                <span class="badge">D4</span>
+                                <h4>Triunfador Independiente</h4>
+                                <p>Alta Competencia / Alta Motivación</p>
+                            </div>
+                            <div class="dev-card d3">
+                                <span class="badge">D3</span>
+                                <h4>Ejecutor Capaz pero Cauteloso</h4>
+                                <p>Alta Competencia / Motivación Variable</p>
+                            </div>
+                            <div class="dev-card d2">
+                                <span class="badge">D2</span>
+                                <h4>Aprendiz Desilusionado</h4>
+                                <p>Alguna Competencia / Baja Motivación</p>
+                            </div>
+                            <div class="dev-card d1">
+                                <span class="badge">D1</span>
+                                <h4>Principiante Entusiasta</h4>
+                                <p>Baja Competencia / Alta Motivación</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="modal-section">
+                        <h3>Estilos de Liderazgo</h3>
+                        <div class="styles-grid">
+                            <div class="style-card s3">
+                                <h4>E3: Participar</h4>
+                                <p>Poco Comportamiento Directivo / Mucho Apoyo. Para colaboradores D3.</p>
+                            </div>
+                            <div class="style-card s2">
+                                <h4>E2: Persuadir</h4>
+                                <p>Mucho Comportamiento Directivo / Mucho Apoyo. Para colaboradores D2.</p>
+                            </div>
+                            <div class="style-card s4">
+                                <h4>E4: Delegar</h4>
+                                <p>Poco Comportamiento Directivo / Poco Apoyo. Para colaboradores D4.</p>
+                            </div>
+                            <div class="style-card s1">
+                                <h4>E1: Dirigir</h4>
+                                <p>Mucho Comportamiento Directivo / Poco Apoyo. Para colaboradores D1.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="modal-section">
+                        <h3>Mapa de Tareas Actual</h3>
+                        <p class="modal-hint">Clasificación basada exclusivamente en la evaluación del
+                            <strong>Líder</strong>.
+                        </p>
+                        <div class="modal-task-list" id="modalTaskList">
+                            <!-- Injected by script -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
